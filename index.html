@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>July Deadlines Countdown</title>
+    <style>
+        :root {
+            --bg-top: #1a1a2e;
+            --bg-bottom: #16213e;
+            --accent: #4ecca3;
+            --text: #ffffff;
+        }
+
+        body, html {
+            margin: 0;
+            padding: 0;
+            height: 100%;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            overflow: hidden;
+            color: var(--text);
+        }
+
+        .container {
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+        }
+
+        .section {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            transition: background 0.3s ease;
+        }
+
+        .top { background-color: var(--bg-top); border-bottom: 2px solid #0f3460; }
+        .bottom { background-color: var(--bg-bottom); }
+
+        h2 {
+            font-weight: 300;
+            text-transform: uppercase;
+            letter-spacing: 3px;
+            margin-bottom: 10px;
+            opacity: 0.8;
+        }
+
+        .timer {
+            font-size: 3.5rem;
+            font-weight: bold;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .unit {
+            font-size: 1rem;
+            color: var(--accent);
+            margin-left: 5px;
+            margin-right: 15px;
+        }
+
+        @media (max-width: 600px) {
+            .timer { font-size: 2rem; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="section top">
+        <h2>Target: July 25th</h2>
+        <div id="countdown25" class="timer">Loading...</div>
+    </div>
+    <div class="section bottom">
+        <h2>Target: July 23rd</h2>
+        <div id="countdown23" class="timer">Loading...</div>
+    </div>
+</div>
+
+<script>
+    function getNextTargetDate(day) {
+        const now = new Date();
+        const currentYear = now.getFullYear();
+        // Create target for the current year
+        let target = new Date(currentYear, 6, day, 0, 0, 0); // Month is 0-indexed (6 = July)
+
+        // If the date has already passed today, set to next year
+        if (now > target) {
+            target.setFullYear(currentYear + 1);
+        }
+        return target;
+    }
+
+    function updateCountdown(elementId, targetDay) {
+        const element = document.getElementById(elementId);
+        const targetDate = getNextTargetDate(targetDay);
+        
+        function refresh() {
+            const now = new Date();
+            const diff = targetDate - now;
+
+            // If timer hits zero exactly, refresh the target for the next year
+            if (diff <= 0) {
+                location.reload(); 
+                return;
+            }
+
+            const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+            const hours = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+            const mins = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+            const secs = Math.floor((diff % (1000 * 60)) / 1000);
+
+            element.innerHTML = `
+                ${days}<span class="unit">d</span> 
+                ${hours}<span class="unit">h</span> 
+                ${mins}<span class="unit">m</span> 
+                ${secs}<span class="unit">s</span>
+            `;
+        }
+
+        setInterval(refresh, 1000);
+        refresh();
+    }
+
+    // Initialize both counters
+    updateCountdown('countdown25', 25);
+    updateCountdown('countdown23', 23);
+</script>
+
+</body>
+</html>
